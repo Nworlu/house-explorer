@@ -1,13 +1,11 @@
 import type { Property } from "../types/property";
+import { courtyardFloors, courtyardModelUrl } from "./courtyardModel";
 
 export const demoHouse: Property = {
   id: "demo-house", slug: "demo-house", name: "Courtyard House", location: "Lekki, Lagos",
   description: "A fictional four-bedroom courtyard residence with a complete exterior and room-by-room cutaway views.",
-  modelUrl: "/models/courtyard-house-demo-v3.glb", area: 286, bedrooms: 4,
-  floors: [
-    { id: "ground-floor", name: "Ground floor", order: 0, meshNames: ["GroundFloor", "BackWallGround", "Living", "Kitchen", "Dining", "GuestRoom", "GuestBedroom", "GroundBath", "Stair", "Courtyard"] },
-    { id: "upper-floor", name: "Upper floor", order: 1, meshNames: ["UpperFloor", "BackWallUpper", "UpperLeftPartition", "UpperRightPartition", "UpperRearPartition", "UpperCourtyardRailing", "Primary", "BedroomTwo", "BedroomThree", "UpperBath"] },
-  ],
+  modelUrl: courtyardModelUrl, area: 286, bedrooms: 4,
+  floors: courtyardFloors,
   rooms: [
     { id: "living-room", name: "Living room", floorId: "ground-floor", area: 42, camera: { position: [-3.8, 1.8, 7.1], target: [-3.8, 1.15, 0.6] } },
     { id: "kitchen", name: "Kitchen & dining", floorId: "ground-floor", area: 31, camera: { position: [4.0, 1.85, 7.0], target: [3.8, 1.1, -0.4] } },

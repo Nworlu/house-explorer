@@ -1,4 +1,5 @@
 import type { Property } from "@/features/explorer/types/property";
+import { courtyardFloors, courtyardModelUrl } from "@/features/explorer/utils/courtyardModel";
 import type { CaptureCategory, CaptureFile, PropertyDraft, SavedCreationSession } from "../types/propertyCreation";
 
 const SESSION_KEY = "homeview:creation-session:v1";
@@ -46,9 +47,9 @@ export function slugify(value: string) { return value.toLowerCase().trim().repla
 
 export function createGeneratedProperty(draft: PropertyDraft): Property {
   const id = `${slugify(draft.title)}-${crypto.randomUUID().slice(0, 6)}`;
-  const floorCount = Math.max(1, draft.floors);
-  const floors = Array.from({ length: floorCount }, (_, index) => ({ id: `floor-${index + 1}`, name: index === 0 ? "Ground floor" : `Floor ${index + 1}`, order: index, meshNames: [] }));
+  // Previews render the courtyard model, so they can only honestly claim the floors it has.
+  const floors = courtyardFloors.slice(0, Math.max(1, Math.min(draft.floors, courtyardFloors.length)));
   const rooms = ["Living room", "Kitchen & dining", ...Array.from({ length: draft.bedrooms }, (_, index) => index === 0 ? "Primary bedroom" : `Bedroom ${index + 1}`), "Bathroom"];
   const cameraTemplates = [[-3.8,1.8,7.1],[4,1.85,7],[-3.8,4.85,7],[0,5.35,-1.7],[3.8,4.85,7],[4,5.4,-1.7],[-4,2.3,-1.65]] as [number,number,number][];
-  return { id, slug: id, name: draft.title, location: draft.location, description: draft.description || "Generated property preview.", modelUrl: "/models/courtyard-house-demo-v3.glb", thumbnailUrl: "/images/courtyard-house.webp", area: 0, bedrooms: draft.bedrooms, floors, rooms: rooms.map((name, index) => ({ id: slugify(name), name, floorId: floors[Math.min(Math.floor(index / 4), floors.length - 1)].id, camera: { position: cameraTemplates[index % cameraTemplates.length], target: [0, 2, 0] } })), hotspots: [], cameraPresets: [{ id: "exterior-front", name: "Exterior overview", camera: { position: [15, 8.8, 17], target: [0, 2.7, .4] } }] };
+  return { id, slug: id, name: draft.title, location: draft.location, description: draft.description || "Generated property preview.", modelUrl: courtyardModelUrl, thumbnailUrl: "/images/courtyard-house.webp", area: 0, bedrooms: draft.bedrooms, floors, rooms: rooms.map((name, index) => ({ id: slugify(name), name, floorId: floors[Math.min(Math.floor(index / Math.ceil(rooms.length / floors.length)), floors.length - 1)].id, camera: { position: cameraTemplates[index % cameraTemplates.length], target: [0, 2, 0] } })), hotspots: [], cameraPresets: [{ id: "exterior-front", name: "Exterior overview", camera: { position: [15, 8.8, 17], target: [0, 2.7, .4] } }] };
 }

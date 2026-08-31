@@ -7,7 +7,10 @@ type FloorSelectorProps = {
 };
 
 export function FloorSelector({ floors, selectedFloorId, onSelectFloor }: FloorSelectorProps) {
-  if (floors.length < 2) return null;
+  // A floor with no meshNames cannot be told apart in the model, so isolating it would
+  // silently do nothing. Only offer floors the model can actually resolve.
+  const isolatable = floors.filter((floor) => floor.meshNames.length > 0);
+  if (isolatable.length < 2) return null;
 
   return (
     <nav className="floor-selector" aria-label="Floors">
@@ -16,7 +19,7 @@ export function FloorSelector({ floors, selectedFloorId, onSelectFloor }: FloorS
         <button type="button" onClick={() => onSelectFloor(null)} aria-pressed={!selectedFloorId}>
           Whole house
         </button>
-        {[...floors]
+        {[...isolatable]
           .sort((a, b) => b.order - a.order)
           .map((floor) => (
             <button

@@ -38,7 +38,7 @@ export function HouseExplorerScreen({ property }: { property: Property }) {
         <aside className={`property-panel${selectedRoom || selectedHotspot ? " property-panel-room" : ""}`}>
           <span className="panel-index">Residence 01</span>
           <p className="location">{property.location}</p><h1>{property.name}</h1><p>{property.description}</p>
-          <dl><div><dt>Interior</dt><dd>{property.area} m²</dd></div><div><dt>Bedrooms</dt><dd>{property.bedrooms}</dd></div><div><dt>Levels</dt><dd>{property.floors.length}</dd></div></dl>
+          <dl><div><dt>Interior</dt><dd>{property.area ? `${property.area} m²` : "—"}</dd></div><div><dt>Bedrooms</dt><dd>{property.bedrooms}</dd></div><div><dt>Levels</dt><dd>{property.floors.length}</dd></div></dl>
         </aside>
         <div className="viewer-control-rail">
           <nav className="room-navigator" aria-label="Property views"><span>Choose a view</span><div><button onClick={resetView} aria-pressed={!selectedRoomId}>Exterior</button>{visibleRooms.map((room) => <button key={room.id} onClick={() => setSelectedRoom(room.id)} aria-pressed={room.id === selectedRoomId}>{room.name}</button>)}</div><small>{selectedRoom ? `${selectedRoom.name}${selectedRoom.area ? ` · ${selectedRoom.area} m²` : ""}` : "Drag to orbit · scroll to zoom"}</small></nav>
