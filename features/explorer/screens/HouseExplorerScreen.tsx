@@ -22,6 +22,15 @@ export function HouseExplorerScreen({ property }: { property: Property }) {
   const activeCamera = selectedRoom?.camera ?? initialCamera;
   // Isolating a floor narrows the room list to that floor's rooms.
   const visibleRooms = selectedFloorId ? property.rooms.filter((room) => room.floorId === selectedFloorId) : property.rooms;
+  // Markers follow the geometry they sit on. A room marker only shows once its room is
+  // actually open to view — selected, or on an isolated floor — so nothing floats through
+  // the closed facade. Markers with no room (courtyard, entrance) read as site-wide.
+  const visibleHotspots = property.hotspots.filter((hotspot) => {
+    const room = hotspot.roomId ? property.rooms.find((item) => item.id === hotspot.roomId) : undefined;
+    if (!room) return !selectedRoom;
+    if (selectedRoom) return room.id === selectedRoom.id;
+    return room.floorId === selectedFloorId;
+  });
 
   useEffect(() => { resetView(); }, [property.id, resetView]);
 
@@ -33,7 +42,7 @@ export function HouseExplorerScreen({ property }: { property: Property }) {
         <Link href="/" className="close-viewer" aria-label="Close explorer">Close <span aria-hidden="true">×</span></Link>
       </header>
       <section className="viewer-stage" aria-label={`3D view of ${property.name}`}>
-        <SceneErrorBoundary><ExplorerScene modelUrl={property.modelUrl} initialCamera={initialCamera} activeCamera={activeCamera} cutaway={Boolean(selectedRoom)} floors={property.floors} visibleFloorId={selectedFloorId} hotspots={property.hotspots} onSelectHotspot={setSelectedHotspot} /></SceneErrorBoundary>
+        <SceneErrorBoundary><ExplorerScene modelUrl={property.modelUrl} initialCamera={initialCamera} activeCamera={activeCamera} cutaway={Boolean(selectedRoom)} floors={property.floors} visibleFloorId={selectedFloorId} hotspots={visibleHotspots} onSelectHotspot={setSelectedHotspot} /></SceneErrorBoundary>
         <ExplorerLoading />
         <aside className={`property-panel${selectedRoom || selectedHotspot ? " property-panel-room" : ""}`}>
           <span className="panel-index">Residence 01</span>
