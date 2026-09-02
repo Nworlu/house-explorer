@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getCaptureRequirements } from "../utils/captureRequirements";
 import { generatePropertyPreview, type MockGenerationResult } from "../utils/mockGeneration";
+import { getReconstructionProvider } from "../reconstruction";
 import { clearSession, loadCaptureFiles, loadGeneratedProperty, loadReconstructionSummary, loadSession, saveCaptureFiles, saveGeneratedProperty, saveReconstructionSummary, saveSession } from "../utils/localCreationRepository";
 import type { Property } from "@/features/explorer/types/property";
 import type { CaptureCategory, CaptureFile, CreationStep, GenerationStatus, PropertyDraft } from "../types/propertyCreation";
@@ -23,7 +24,8 @@ export function usePropertyCreation() {
   const capturedTotal = coverage.reduce((sum, item) => sum + Math.min(item.count, item.minimum), 0);
   const coveragePercent = Math.round((capturedTotal / requiredTotal) * 100);
   const missing = coverage.filter((item) => item.minimum > 0 && item.count < item.minimum);
-  const validation = useMemo(() => validateCaptures(files, coverage), [coverage, files]);
+  const capturePolicy = getReconstructionProvider().capturePolicy;
+  const validation = useMemo(() => validateCaptures(files, coverage, capturePolicy), [capturePolicy, coverage, files]);
 
   useEffect(() => { filesRef.current = files; }, [files]);
   useEffect(() => () => filesRef.current.forEach((item) => item.previewUrl && URL.revokeObjectURL(item.previewUrl)), []);

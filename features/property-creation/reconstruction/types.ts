@@ -1,5 +1,5 @@
 import type { CameraPreset, Floor, Hotspot, Room } from "@/features/explorer/types/property";
-import type { CaptureFile, PropertyDraft } from "../types/propertyCreation";
+import type { CaptureCategory, CaptureFile, PropertyDraft } from "../types/propertyCreation";
 
 export type ReconstructionInput = { draft: PropertyDraft; files: CaptureFile[] };
 
@@ -34,7 +34,19 @@ export type ReconstructionResult = {
   needsReview: string[];
 };
 
+/**
+ * What the pipeline needs before it can run. The provider that consumes the captures
+ * sets this, so preflight never blocks on counts nothing downstream reads.
+ */
+export type CapturePolicy = {
+  /** False when the provider ignores the uploads entirely, as a stand-in asset does. */
+  consumesCaptures: boolean;
+  /** Categories that must reach their minimum before the provider can run. */
+  requiredCategories: CaptureCategory[];
+};
+
 export interface ReconstructionProvider {
+  capturePolicy: CapturePolicy;
   id: string;
   label: string;
   start(input: ReconstructionInput): Promise<ReconstructionJob>;

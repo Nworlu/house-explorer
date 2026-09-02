@@ -28,6 +28,6 @@ export type GenerationStatus = "idle" | "uploading" | "validating" | "queued" | 
 
 export type ValidationSeverity = "error" | "warning" | "ready";
 export type CaptureValidationIssue = { id: string; severity: ValidationSeverity; category?: CaptureCategory; title: string; detail: string };
-export type CaptureValidationReport = { score: number; totalFiles: number; totalBytes: number; duplicateFiles: number; blockingIssues: number; issues: CaptureValidationIssue[] };
+export type CaptureValidationReport = { totalFiles: number; totalBytes: number; duplicateFiles: number; blockingIssues: number; issues: CaptureValidationIssue[] };
 
 export type SavedCreationSession = { step: CreationStep; draft: PropertyDraft; status: GenerationStatus; propertyId?: string };

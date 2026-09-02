@@ -11,6 +11,8 @@ const jobs = new Map<string, { input: ReconstructionInput; startedAt: number }>(
 export const proxyProvider: ReconstructionProvider = {
   id: "proxy",
   label: "Preview proxy (no reconstruction)",
+  // It never opens the files, so it has no grounds to demand any.
+  capturePolicy: { consumesCaptures: false, requiredCategories: [] },
 
   async start(input) {
     const id = `proxy-${crypto.randomUUID().slice(0, 8)}`;

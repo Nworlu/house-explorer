@@ -1,4 +1,5 @@
 import type { CaptureFile, CaptureRequirement, CaptureValidationIssue, CaptureValidationReport } from "../types/propertyCreation";
+import type { CapturePolicy } from "../reconstruction/types";
 
 const IMAGE_LIMIT = 25 * 1024 * 1024;
 const VIDEO_LIMIT = 500 * 1024 * 1024;
@@ -13,8 +14,12 @@ function readableSize(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-/** Requirements arrive with their minimums already scaled to the draft, so this is the only place a shortfall is decided. */
-export function validateCaptures(files: CaptureFile[], requirements: Array<CaptureRequirement & { count: number }>): CaptureValidationReport {
+/**
+ * Requirements arrive with their minimums already scaled to the draft, so this is the
+ * only place a shortfall is decided. What actually *blocks* comes from the provider:
+ * a pipeline that never opens the files has no grounds to hold anyone up over them.
+ */
+export function validateCaptures(files: CaptureFile[], requirements: Array<CaptureRequirement & { count: number }>, policy: CapturePolicy): CaptureValidationReport {
   const issues: CaptureValidationIssue[] = [];
   const seen = new Set<string>();
   let duplicateFiles = 0;
@@ -27,18 +32,17 @@ export function validateCaptures(files: CaptureFile[], requirements: Array<Captu
     if (item.file.size > limit) issues.push({ id: `size-${item.id}`, severity: "error", category: item.category, title: `${item.file.name} is too large`, detail: `This file is ${readableSize(item.file.size)}. Use images under 25 MB and videos under 500 MB.` });
     if (item.file.size === 0) issues.push({ id: `empty-${item.id}`, severity: "error", category: item.category, title: `${item.file.name} is empty`, detail: "Remove it and upload the original file again." });
   });
-  if (!files.length) issues.push({ id: "no-media", severity: "error", title: "No property media supplied", detail: "Add at least one exterior and one interior capture before processing." });
+  if (!files.length && policy.consumesCaptures) issues.push({ id: "no-media", severity: "error", title: "No property media supplied", detail: "Add at least one exterior and one interior capture before processing." });
   if (duplicateFiles) issues.push({ id: "duplicates", severity: "warning", title: `${duplicateFiles} duplicate ${duplicateFiles === 1 ? "file" : "files"} detected`, detail: "Duplicates do not improve reconstruction coverage and will be ignored by the production worker." });
   requirements.forEach((requirement) => {
     if (!requirement.minimum || requirement.count >= requirement.minimum) return;
     const missing = requirement.minimum - requirement.count;
-    const blocking = requirement.id === "exterior" || requirement.id === "living";
+    const blocking = policy.requiredCategories.includes(requirement.id);
     issues.push({ id: `coverage-${requirement.id}`, category: requirement.id, severity: blocking ? "error" : "warning", title: `${requirement.label} needs ${missing} more ${missing === 1 ? "capture" : "captures"}`, detail: blocking ? "This space anchors the reconstruction and must be present." : "You can continue with a preview, but this area may contain gaps or incorrect geometry." });
   });
   if (!files.some((item) => item.category === "floorplan")) issues.push({ id: "floorplan", category: "floorplan", severity: "warning", title: "No floor plan supplied", detail: "Optional, but a plan improves scale, wall alignment, and floor relationships." });
   const blockingIssues = issues.filter((issue) => issue.severity === "error").length;
-  const warnings = issues.filter((issue) => issue.severity === "warning").length;
-  const score = Math.max(0, Math.min(100, 100 - blockingIssues * 22 - warnings * 6 - duplicateFiles * 2));
-  if (!issues.length) issues.push({ id: "ready", severity: "ready", title: "Capture set ready", detail: "Required spaces, file formats, and upload sizes passed preflight." });
-  return { score, totalFiles: files.length, totalBytes: files.reduce((sum, item) => sum + item.file.size, 0), duplicateFiles, blockingIssues, issues };
+  if (!policy.consumesCaptures) issues.unshift({ id: "proxy-preview", severity: "ready", title: "This preview does not read your captures", detail: "The model is a stand-in asset, so nothing below can hold you up. These notes describe the set you would need once reconstruction is connected." });
+  else if (!issues.length) issues.push({ id: "ready", severity: "ready", title: "Capture set ready", detail: "Required spaces, file formats, and upload sizes passed preflight." });
+  return { totalFiles: files.length, totalBytes: files.reduce((sum, item) => sum + item.file.size, 0), duplicateFiles, blockingIssues, issues };
 }
