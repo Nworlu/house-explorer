@@ -123,3 +123,7 @@ button, a { -webkit-tap-highlight-color:transparent; }
 .structure-room-add{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:12px}.structure-room-add input{min-width:0;padding:9px 8px;border:1px solid #d2d9d6;background:#fafaf7;font:600 11px/1 var(--font-sans),sans-serif}.structure-room-add button{padding:9px 12px;border:0;background:var(--studio-coral,#ef5b54);color:#fff;font:800 10px/1 var(--font-sans),sans-serif;cursor:pointer}.structure-room-add button:disabled{opacity:.4;cursor:not-allowed}.structure-rooms li:last-child{border-bottom:0}.structure-rooms button{border:0;background:transparent;font-size:14px;color:#8b4b47;cursor:pointer}
 @media(max-width:900px){.structure-grid{grid-template-columns:1fr}.structure-heading{display:block}.structure-heading .creation-primary{margin-top:20px}}
 @media(max-width:560px){.structure-editor{width:calc(100% - 32px);padding-bottom:80px}.structure-panel{padding:18px}.structure-room-add{grid-template-columns:1fr}}
+
+/* Preflight: separate what blocks from what merely helps */
+.issue-group{margin:22px 0 4px;padding-bottom:8px;border-bottom:1px solid #e2e6e4;color:#7c8682;font:800 9px/1.4 var(--font-sans),sans-serif;letter-spacing:.1em;text-transform:uppercase}.issue-group:first-child{margin-top:0}.issue-group.is-blocking{color:#c9433e}
+.validation-issues .is-warning{opacity:.72}.validation-issues .is-warning button{font-weight:600;color:#7c8682}
