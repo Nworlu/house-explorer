@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { captureRequirements } from "../utils/captureRequirements";
+import { getCaptureRequirements } from "../utils/captureRequirements";
 import { generatePropertyPreview, type MockGenerationResult } from "../utils/mockGeneration";
 import { clearSession, loadCaptureFiles, loadGeneratedProperty, loadReconstructionSummary, loadSession, saveCaptureFiles, saveGeneratedProperty, saveReconstructionSummary, saveSession } from "../utils/localCreationRepository";
 import type { Property } from "@/features/explorer/types/property";
@@ -18,12 +18,12 @@ export function usePropertyCreation() {
   const [status, setStatus] = useState<GenerationStatus>("idle");
   const [result, setResult] = useState<MockGenerationResult | null>(null);
   const [hydrated, setHydrated] = useState(false);
-  const coverage = useMemo(() => captureRequirements.map((item) => ({ ...item, count: files.filter((file) => file.category === item.id).length })), [files]);
+  const coverage = useMemo(() => getCaptureRequirements(draft).map((item) => ({ ...item, count: files.filter((file) => file.category === item.id).length })), [draft, files]);
   const requiredTotal = coverage.reduce((sum, item) => sum + item.minimum, 0);
   const capturedTotal = coverage.reduce((sum, item) => sum + Math.min(item.count, item.minimum), 0);
   const coveragePercent = Math.round((capturedTotal / requiredTotal) * 100);
   const missing = coverage.filter((item) => item.minimum > 0 && item.count < item.minimum);
-  const validation = useMemo(() => validateCaptures(files, coverage, draft), [coverage, draft, files]);
+  const validation = useMemo(() => validateCaptures(files, coverage), [coverage, files]);
 
   useEffect(() => { filesRef.current = files; }, [files]);
   useEffect(() => () => filesRef.current.forEach((item) => item.previewUrl && URL.revokeObjectURL(item.previewUrl)), []);

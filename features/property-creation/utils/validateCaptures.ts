@@ -1,4 +1,4 @@
-import type { CaptureFile, CaptureRequirement, CaptureValidationIssue, CaptureValidationReport, PropertyDraft } from "../types/propertyCreation";
+import type { CaptureFile, CaptureRequirement, CaptureValidationIssue, CaptureValidationReport } from "../types/propertyCreation";
 
 const IMAGE_LIMIT = 25 * 1024 * 1024;
 const VIDEO_LIMIT = 500 * 1024 * 1024;
@@ -13,7 +13,8 @@ function readableSize(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function validateCaptures(files: CaptureFile[], requirements: Array<CaptureRequirement & { count: number }>, draft: PropertyDraft): CaptureValidationReport {
+/** Requirements arrive with their minimums already scaled to the draft, so this is the only place a shortfall is decided. */
+export function validateCaptures(files: CaptureFile[], requirements: Array<CaptureRequirement & { count: number }>): CaptureValidationReport {
   const issues: CaptureValidationIssue[] = [];
   const seen = new Set<string>();
   let duplicateFiles = 0;
@@ -34,9 +35,6 @@ export function validateCaptures(files: CaptureFile[], requirements: Array<Captu
     const blocking = requirement.id === "exterior" || requirement.id === "living";
     issues.push({ id: `coverage-${requirement.id}`, category: requirement.id, severity: blocking ? "error" : "warning", title: `${requirement.label} needs ${missing} more ${missing === 1 ? "capture" : "captures"}`, detail: blocking ? "This space anchors the reconstruction and must be present." : "You can continue with a preview, but this area may contain gaps or incorrect geometry." });
   });
-  const bedroomCount = files.filter((item) => item.category === "bedroom").length;
-  const bedroomTarget = Math.max(2, draft.bedrooms * 2);
-  if (bedroomCount < bedroomTarget) issues.push({ id: "bedroom-count", category: "bedroom", severity: "warning", title: `Coverage does not match ${draft.bedrooms} bedrooms`, detail: `Aim for ${bedroomTarget} bedroom images—at least two corners for each room.` });
   if (!files.some((item) => item.category === "floorplan")) issues.push({ id: "floorplan", category: "floorplan", severity: "warning", title: "No floor plan supplied", detail: "Optional, but a plan improves scale, wall alignment, and floor relationships." });
   const blockingIssues = issues.filter((issue) => issue.severity === "error").length;
   const warnings = issues.filter((issue) => issue.severity === "warning").length;
