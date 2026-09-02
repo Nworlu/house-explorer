@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { captureRequirements } from "../utils/captureRequirements";
 import { generatePropertyPreview, type MockGenerationResult } from "../utils/mockGeneration";
-import { clearSession, loadCaptureFiles, loadGeneratedProperty, loadSession, saveCaptureFiles, saveGeneratedProperty, saveSession } from "../utils/localCreationRepository";
+import { clearSession, loadCaptureFiles, loadGeneratedProperty, loadReconstructionSummary, loadSession, saveCaptureFiles, saveGeneratedProperty, saveReconstructionSummary, saveSession } from "../utils/localCreationRepository";
 import type { Property } from "@/features/explorer/types/property";
 import type { CaptureCategory, CaptureFile, CreationStep, GenerationStatus, PropertyDraft } from "../types/propertyCreation";
 import { validateCaptures } from "../utils/validateCaptures";
@@ -27,7 +27,7 @@ export function usePropertyCreation() {
 
   useEffect(() => { filesRef.current = files; }, [files]);
   useEffect(() => () => filesRef.current.forEach((item) => item.previewUrl && URL.revokeObjectURL(item.previewUrl)), []);
-  useEffect(() => { const restore = async () => { const session = loadSession(); const storedFiles = await loadCaptureFiles(); setFiles(storedFiles); if (session) { setStep(session.step); setDraft(session.draft); setStatus(["uploading", "validating", "queued", "reconstructing", "optimizing"].includes(session.status) ? "failed" : session.status); if (session.propertyId) { const property = loadGeneratedProperty(session.propertyId); if (property) setResult({ propertyId: property.id, modelUrl: property.modelUrl, roomCount: property.rooms.length, confidence: 92, property }); } } setHydrated(true); }; void restore(); }, []);
+  useEffect(() => { const restore = async () => { const session = loadSession(); const storedFiles = await loadCaptureFiles(); setFiles(storedFiles); if (session) { setStep(session.step); setDraft(session.draft); setStatus(["uploading", "validating", "queued", "reconstructing", "optimizing"].includes(session.status) ? "failed" : session.status); if (session.propertyId) { const property = loadGeneratedProperty(session.propertyId); if (property) { const summary = loadReconstructionSummary(property.id) ?? { source: "proxy" as const, needsReview: [] }; setResult({ propertyId: property.id, modelUrl: property.modelUrl, roomCount: property.rooms.length, confidence: summary.source === "proxy" ? 0 : 92, property, reconstruction: summary }); } } } setHydrated(true); }; void restore(); }, []);
   useEffect(() => { if (!hydrated) return; saveSession({ step, draft, status, propertyId: result?.propertyId }); const timer = window.setTimeout(() => void saveCaptureFiles(files), 250); return () => window.clearTimeout(timer); }, [draft, files, hydrated, result?.propertyId, status, step]);
 
   const addFiles = (category: CaptureCategory, selected: FileList | null) => {
@@ -39,9 +39,11 @@ export function usePropertyCreation() {
   const generate = async () => {
     if (validation.blockingIssues) return;
     try {
-      for (const nextStatus of ["uploading", "validating", "queued", "reconstructing", "optimizing"] as const) { setStatus(nextStatus); await new Promise((resolve) => window.setTimeout(resolve, nextStatus === "reconstructing" ? 850 : 350)); }
-      const generated = await generatePropertyPreview(draft);
-      saveGeneratedProperty(generated.property); setResult(generated); setStatus("review"); setStep("review");
+      for (const nextStatus of ["uploading", "validating"] as const) { setStatus(nextStatus); await new Promise((resolve) => window.setTimeout(resolve, 350)); }
+      // Stages now reflect the reconstruction job's real status rather than a fixed script.
+      const generated = await generatePropertyPreview(draft, files, (job) => { if (job.status !== "succeeded" && job.status !== "failed") setStatus(job.status); });
+      saveGeneratedProperty(generated.property); saveReconstructionSummary(generated.property.id, generated.reconstruction);
+      setResult(generated); setStatus("review"); setStep("review");
     } catch { setStatus("failed"); }
   };
   const updateProperty = (property: Property) => { saveGeneratedProperty(property); setResult((current) => current ? { ...current, property, roomCount: property.rooms.length } : current); };

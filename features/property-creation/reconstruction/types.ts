@@ -1,0 +1,43 @@
+import type { CameraPreset, Floor, Hotspot, Room } from "@/features/explorer/types/property";
+import type { CaptureFile, PropertyDraft } from "../types/propertyCreation";
+
+export type ReconstructionInput = { draft: PropertyDraft; files: CaptureFile[] };
+
+export type ReconstructionJobStatus = "queued" | "reconstructing" | "optimizing" | "succeeded" | "failed";
+export type ReconstructionJob = { id: string; status: ReconstructionJobStatus; progress: number; error?: string };
+
+/**
+ * How the geometry was produced. The UI reads this so it never implies more
+ * happened than actually did.
+ *
+ * - `proxy`         stand-in asset; nothing was reconstructed from the captures
+ * - `photogrammetry` mesh from overlapping photos (COLMAP/RealityCapture class)
+ * - `lidar`          structured scan; the only source that yields rooms for free
+ * - `splat`          gaussian splat; renders well but has no nameable meshes,
+ *                    so floor isolation and cutaway do not apply
+ */
+export type ReconstructionSource = "proxy" | "photogrammetry" | "lidar" | "splat";
+
+/**
+ * What a provider actually established. Everything structural is allowed to come
+ * back empty: photogrammetry returns one undifferentiated mesh, so floors, rooms
+ * and hotspots are usually the editor's job, not the pipeline's. `needsReview`
+ * names what a person still has to supply.
+ */
+export type ReconstructionResult = {
+  modelUrl: string;
+  source: ReconstructionSource;
+  floors: Floor[];
+  rooms: Room[];
+  hotspots: Hotspot[];
+  cameraPresets: CameraPreset[];
+  needsReview: string[];
+};
+
+export interface ReconstructionProvider {
+  id: string;
+  label: string;
+  start(input: ReconstructionInput): Promise<ReconstructionJob>;
+  poll(jobId: string): Promise<ReconstructionJob>;
+  collect(jobId: string): Promise<ReconstructionResult>;
+}
