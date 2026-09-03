@@ -8,6 +8,8 @@ import { PropertyModel } from "@/features/explorer/components/PropertyModel";
 import type { CameraConfig, Floor, Property, Room } from "@/features/explorer/types/property";
 import { useModelMeshGroups } from "../hooks/useModelMeshGroups";
 import { slugify } from "../utils/localCreationRepository";
+import { SceneLighting } from "@/features/explorer/components/SceneLighting";
+import { ACESFilmicToneMapping } from "three";
 
 type Props = { property: Property; onChange: (property: Property) => void };
 
@@ -115,9 +117,8 @@ function StructureEditorBody({ property, onChange }: Props) {
 
         <div className="structure-panel">
           <div className="structure-stage">
-            <Canvas camera={{ position: framing.position, fov: 38, near: 0.1, far: 200 }} dpr={[1, 1.5]} shadows gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }} onCreated={({ gl }) => gl.setClearColor("#d7d2c8")}>
-              <ambientLight intensity={0.8} />
-              <directionalLight position={[7, 12, 8]} intensity={2.4} castShadow shadow-mapSize={[512, 512]} />
+            <Canvas camera={{ position: framing.position, fov: 38, near: 0.1, far: 200 }} dpr={[1, 1.5]} shadows gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }} onCreated={({ gl }) => { gl.setClearColor("#d7d2c8"); gl.toneMapping = ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; }}>
+              <SceneLighting />
               <Suspense fallback={null}><PropertyModel url={property.modelUrl} cutaway={false} floors={floors} visibleFloorId={previewFloorId} /></Suspense>
               <ContactShadows position={[0, -0.02, 0]} opacity={0.38} scale={24} blur={2.5} far={12} />
               <FramingCapture controls={controls} onChange={setFraming} />

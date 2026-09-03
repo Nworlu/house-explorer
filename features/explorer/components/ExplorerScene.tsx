@@ -6,6 +6,8 @@ import type { CameraConfig, Floor, Hotspot } from "../types/property";
 import { PropertyModel } from "./PropertyModel";
 import { CameraController } from "./CameraController";
 import { HotspotRenderer } from "./HotspotRenderer";
+import { SceneLighting } from "./SceneLighting";
+import { ACESFilmicToneMapping } from "three";
 
 type ExplorerSceneProps = { modelUrl: string; initialCamera: CameraConfig; activeCamera: CameraConfig; cutaway: boolean; floors: Floor[]; visibleFloorId: string | null; hotspots: Hotspot[]; onSelectHotspot: (hotspot: Hotspot) => void };
 
@@ -18,10 +20,9 @@ export function ExplorerScene({ modelUrl, initialCamera, activeCamera, cutaway, 
       shadows
       fallback={<div className="scene-error"><span>3D unavailable</span><h2>This browser could not start WebGL.</h2><p>Try refreshing the page or enabling hardware acceleration.</p></div>}
       gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
-      onCreated={({ gl }) => gl.setClearColor("#d7d2c8")}
+      onCreated={({ gl }) => { gl.setClearColor("#d7d2c8"); gl.toneMapping = ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; }}
     >
-      <ambientLight intensity={0.8} />
-      <directionalLight position={[7, 12, 8]} intensity={2.4} castShadow shadow-mapSize={[1024, 1024]} />
+      <SceneLighting />
       <Suspense fallback={null}><PropertyModel url={modelUrl} cutaway={cutaway} floors={floors} visibleFloorId={visibleFloorId} /></Suspense>
       <HotspotRenderer hotspots={hotspots} onSelect={onSelectHotspot} />
       <ContactShadows position={[0, -0.02, 0]} opacity={0.38} scale={24} blur={2.5} far={12} />

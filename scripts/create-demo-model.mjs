@@ -54,8 +54,68 @@ box("UpperCourtyardRailingLeft", [2.1, .72, .08], [-2.6, 3.58, 1.58], glass); bo
 box("Pool", [7.2, .12, 2.1], [-1.4, .03, 5.75], water); box("PoolDeck", [12, .14, 1.1], [0, .04, 4.65], stone);
 for (const [i, x] of [-5.2, -4.5, 4.6, 5.3].entries()) { cylinder(`ExteriorLandscapeTrunk${i}`, .08, 1.2, [x, .65, 5.1], timber); cylinder(`ExteriorLandscapePlant${i}`, .34, .65, [x, 1.35, 5.1], green); }
 
+
+// ---------------------------------------------------------------------------
+// Definition pass. Everything below is additive and keeps the existing name
+// prefixes, so floor assignment (Floor.meshNames) and hotspot coordinates that
+// reference the meshes above stay valid.
+// ---------------------------------------------------------------------------
+const brass = mat(0xb08d57, .32, .8), matteBlack = mat(0x1b1f1e, .48), linen = mat(0xd8d2c4, .95), slate = mat(0x3d4442, .7);
+
+// Stairs read as a floating run without an edge; a stringer, glass balustrade and handrail close it.
+box("StairStringer", [.12, .28, 4.3], [1.4, 1.75, 1.2], charcoal, -0.52);
+box("StairBalustrade", [.05, .92, 4.2], [1.42, 2.3, 1.2], glass, -0.52);
+box("StairHandrail", [.07, .07, 4.25], [1.42, 2.8, 1.2], brass, -0.52);
+box("StairLanding", [1.1, .14, .9], [1.9, 3.11, -0.75], timber);
+
+// Living room: soft furnishing and a lamp give the corner scale and a highlight.
+box("LivingCushionLeft", [.5, .16, .46], [-4.55, .89, .78], linen); box("LivingCushionRight", [.5, .16, .46], [-3.15, .89, .78], linen);
+box("LivingSideTable", [.5, .42, .5], [-5.3, .62, .95], timber);
+cylinder("LivingLampBase", .09, .52, [-5.3, 1.09, .95], brass); cylinder("LivingLampShade", .21, .3, [-5.3, 1.48, .95], linen);
+box("LivingShelf", [1.9, .06, .28], [-3.85, 1.95, -1.28], oak);
+box("LivingBooks", [.5, .19, .2], [-4.35, 2.07, -1.28], slate);
+
+// Kitchen: splashback, sink, tap and stools at the island.
+box("KitchenSplashback", [3.25, 1.06, .05], [3.95, 1.75, -3.77], stone);
+box("KitchenSink", [.62, .1, .44], [3.35, 1.29, -.8], matteBlack);
+cylinder("KitchenTap", .028, .38, [3.35, 1.47, -1.02], brass);
+[-0.62, 0, 0.62].forEach((x, i) => { cylinder(`KitchenStool${i}`, .17, .06, [3.8 + x, .78, .12], oak); cylinder(`KitchenStoolLeg${i}`, .035, .74, [3.8 + x, .41, .12], matteBlack); });
+[-0.6, 0, 0.6].forEach((x, i) => { cylinder(`DiningPendant${i}`, .13, .18, [3.8 + x, 2.32, 1.9], brass); box(`DiningPendantCord${i}`, [.014, .62, .014], [3.8 + x, 2.72, 1.9], matteBlack); });
+
+// Bedrooms: bedside tables, lamps and rugs anchor each bed.
+function bedsideSet(prefix, x, y, z, mirrored = 1) {
+  box(`${prefix}Bedside`, [.44, .4, .4], [x, y + .2, z], timber);
+  cylinder(`${prefix}BedsideLampBase`, .05, .26, [x, y + .53, z], brass);
+  cylinder(`${prefix}BedsideLampShade`, .13, .18, [x, y + .73, z], linen);
+  return mirrored;
+}
+bedsideSet("PrimaryBedroom", -5.15, 3.4, -.95); bedsideSet("PrimaryBedroomFar", -2.55, 3.4, -.95);
+box("PrimaryBedroomRug", [3.2, .03, 2.4], [-3.85, 3.42, .35], linen);
+bedsideSet("BedroomTwo", -1.05, 3.37, -3.1); box("BedroomTwoRug", [2.2, .03, 1.7], [0, 3.39, -1.7], linen);
+bedsideSet("BedroomThree", 2.75, 3.37, -.5); box("BedroomThreeRug", [2.4, .03, 1.8], [3.85, 3.39, 1.1], linen);
+bedsideSet("GuestBedroom", -5.1, .33, -2.2); box("GuestBedroomRug", [2.3, .03, 1.8], [-4.0, .35, -1.9], linen);
+
+// Bathrooms: a screen and rail turn a vanity into a room.
+box("GroundBathroomScreen", [.05, 1.95, 1.1], [3.55, 1.32, -3.3], glass);
+box("GroundBathroomRail", [.55, .045, .045], [2.9, 1.5, -3.72], brass);
+box("GroundBathroomBasin", [.52, .12, .34], [2.15, 1.16, -3.55], cream);
+box("UpperBathroomScreen", [.05, 1.95, 1.15], [3.6, 4.32, -3.25], glass);
+box("UpperBathroomRail", [.6, .045, .045], [3.1, 4.5, -3.72], brass);
+box("UpperBathroomBasin", [.56, .12, .36], [2.35, 4.16, -3.5], cream);
+cylinder("UpperBathroomTubTap", .026, .3, [3.75, 3.98, -3.25], brass);
+
+// Courtyard: planters and stepping stones give the void depth from both floors.
+box("CourtyardPlanter", [1.25, .28, 1.5], [0, .46, .15], stone);
+[[-.85, .95], [-.2, 1.35], [.5, .75]].forEach(([x, z], i) => box(`CourtyardStep${i}`, [.46, .05, .34], [x, .36, z], stone));
+[[-1.0, -.6], [.85, -.75]].forEach(([x, z], i) => { cylinder(`CourtyardShrub${i}`, .22, .42, [x, .56, z], green); });
+
+// Circulation and thresholds: door leaves suggest openings the walls do not cut.
+box("GuestRoomDoor", [.82, 2.05, .05], [-2.55, 1.32, -1.55], oak);
+box("GroundBathroomDoor", [.72, 2.05, .05], [1.72, 1.32, -2.0], oak);
+box("UpperFloorHallRunner", [1.1, .03, 3.4], [0, 3.32, -.2], linen);
+
 await mkdir("public/models", { recursive: true });
 const exporter = new GLTFExporter();
 const arrayBuffer = await new Promise((resolve, reject) => exporter.parse(scene, resolve, reject, { binary: true, onlyVisible: true }));
 await writeFile("public/models/courtyard-house-demo-v3.glb", Buffer.from(arrayBuffer));
-console.log("Created detailed four-bedroom courtyard demo");
+console.log(`Created courtyard demo — ${scene.children.length} meshes`);
