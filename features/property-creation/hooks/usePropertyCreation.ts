@@ -36,6 +36,18 @@ export function usePropertyCreation() {
     if (!selected) return;
     const additions = Array.from(selected).map((file) => ({ id: crypto.randomUUID(), category, file, previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined }));
     setFiles((current) => [...current, ...additions]);
+    // Measured after add, not derived from previewUrl: a thumbnail-sized or corrupt
+    // image should fail this even though object-URL creation always succeeds.
+    additions.forEach((addition) => {
+      if (!addition.file.type.startsWith("image/")) return;
+      const probe = new Image();
+      probe.onload = () => {
+        const { naturalWidth: width, naturalHeight: height } = probe;
+        setFiles((current) => current.map((item) => (item.id === addition.id ? { ...item, width, height } : item)));
+      };
+      probe.onerror = () => setFiles((current) => current.map((item) => (item.id === addition.id ? { ...item, width: 0, height: 0 } : item)));
+      probe.src = addition.previewUrl!;
+    });
   };
   const removeFile = (id: string) => setFiles((current) => current.filter((item) => { if (item.id === id && item.previewUrl) URL.revokeObjectURL(item.previewUrl); return item.id !== id; }));
   const generate = async () => {
