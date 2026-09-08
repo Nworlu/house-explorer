@@ -7,7 +7,6 @@ export type MockGenerationResult = {
   propertyId: string;
   modelUrl: string;
   roomCount: number;
-  confidence: number;
   property: Property;
   reconstruction: ReconstructionSummary;
 };
@@ -29,7 +28,6 @@ export async function generatePropertyPreview(draft: PropertyDraft, files: Captu
     propertyId: property.id,
     modelUrl: property.modelUrl,
     roomCount: reconstruction.rooms.length,
-    confidence: reconstruction.source === "proxy" ? 0 : 92,
     property,
     reconstruction: { source: reconstruction.source, needsReview: reconstruction.needsReview },
   };

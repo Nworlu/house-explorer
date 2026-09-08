@@ -43,6 +43,8 @@ export type CapturePolicy = {
   consumesCaptures: boolean;
   /** Categories that must reach their minimum before the provider can run. */
   requiredCategories: CaptureCategory[];
+  /** A floor on the total file count, independent of category mix — KIRI's API rejects a job under 20 photos regardless of what they show. */
+  minimumTotalCaptures?: number;
 };
 
 export interface ReconstructionProvider {

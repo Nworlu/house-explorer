@@ -33,6 +33,10 @@ export function validateCaptures(files: CaptureFile[], requirements: Array<Captu
     if (item.file.size === 0) issues.push({ id: `empty-${item.id}`, severity: "error", category: item.category, title: `${item.file.name} is empty`, detail: "Remove it and upload the original file again." });
   });
   if (!files.length && policy.consumesCaptures) issues.push({ id: "no-media", severity: "error", title: "No property media supplied", detail: "Add at least one exterior and one interior capture before processing." });
+  if (policy.minimumTotalCaptures && files.length > 0 && files.length < policy.minimumTotalCaptures) {
+    const short = policy.minimumTotalCaptures - files.length;
+    issues.push({ id: "total-minimum", severity: "error", title: `${short} more ${short === 1 ? "capture" : "captures"} needed`, detail: `The reconstruction service requires at least ${policy.minimumTotalCaptures} photos per property, regardless of category mix.` });
+  }
   if (duplicateFiles) issues.push({ id: "duplicates", severity: "warning", title: `${duplicateFiles} duplicate ${duplicateFiles === 1 ? "file" : "files"} detected`, detail: "Duplicates do not improve reconstruction coverage and will be ignored by the production worker." });
   requirements.forEach((requirement) => {
     if (!requirement.minimum || requirement.count >= requirement.minimum) return;
