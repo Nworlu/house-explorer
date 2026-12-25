@@ -1,0 +1,316 @@
+{
+  "observations": "A two-storey contemporary house clad in pale limestone, with timber fin screens, a double-height glazed entrance with a tall pivot door, a flat roof with a thin dark fascia, and a single-storey garage to the right.",
+  "width": 15,
+  "depth": 12,
+  "facade": {
+    "color": "#e5dccb",
+    "material": "stone"
+  },
+  "corners": {
+    "frontLeft": 0,
+    "frontRight": 0,
+    "backLeft": 0,
+    "backRight": 0
+  },
+  "roof": {
+    "shape": "flat",
+    "ridge": "along-street",
+    "pitch": 0,
+    "overhang": 0.3,
+    "edge": 0.3,
+    "color": "#2b2f31"
+  },
+  "frameColor": "#2a2c2d",
+  "glazing": "large",
+  "frontDoorOffset": 8.1,
+  "storeys": [
+    {
+      "name": "Ground floor",
+      "height": 3.2,
+      "rooms": [
+        {
+          "name": "Living room",
+          "type": "living",
+          "left": 0,
+          "fromFront": 0,
+          "width": 6.6,
+          "depth": 6.5
+        },
+        {
+          "name": "Entrance hall",
+          "type": "circulation",
+          "left": 6.6,
+          "fromFront": 0,
+          "width": 2.8,
+          "depth": 12
+        },
+        {
+          "name": "Family lounge",
+          "type": "living",
+          "left": 9.4,
+          "fromFront": 0,
+          "width": 5.6,
+          "depth": 5.5
+        },
+        {
+          "name": "Kitchen & dining",
+          "type": "kitchen",
+          "left": 9.4,
+          "fromFront": 5.5,
+          "width": 5.6,
+          "depth": 6.5
+        },
+        {
+          "name": "Guest bedroom",
+          "type": "bedroom",
+          "left": 0,
+          "fromFront": 6.5,
+          "width": 4.4,
+          "depth": 5.5
+        },
+        {
+          "name": "Guest bathroom",
+          "type": "bathroom",
+          "left": 4.4,
+          "fromFront": 6.5,
+          "width": 2.2,
+          "depth": 3
+        }
+      ]
+    },
+    {
+      "name": "First floor",
+      "height": 3,
+      "rooms": [
+        {
+          "name": "Primary bedroom",
+          "type": "bedroom",
+          "left": 0,
+          "fromFront": 0,
+          "width": 6.6,
+          "depth": 6
+        },
+        {
+          "name": "Ensuite",
+          "type": "bathroom",
+          "left": 0,
+          "fromFront": 6,
+          "width": 3,
+          "depth": 2.8
+        },
+        {
+          "name": "Upstairs lounge",
+          "type": "living",
+          "left": 0,
+          "fromFront": 8.8,
+          "width": 6.6,
+          "depth": 3.2
+        },
+        {
+          "name": "Landing",
+          "type": "circulation",
+          "left": 6.6,
+          "fromFront": 0,
+          "width": 2.8,
+          "depth": 12
+        },
+        {
+          "name": "Bedroom 2",
+          "type": "bedroom",
+          "left": 9.4,
+          "fromFront": 0,
+          "width": 5.6,
+          "depth": 5
+        },
+        {
+          "name": "Family bathroom",
+          "type": "bathroom",
+          "left": 9.4,
+          "fromFront": 5,
+          "width": 2.6,
+          "depth": 3
+        },
+        {
+          "name": "Bedroom 3",
+          "type": "bedroom",
+          "left": 12,
+          "fromFront": 5,
+          "width": 3,
+          "depth": 7
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Only the front of the house is visible, so the rooms behind it are a likely layout, not a survey. Add a floor plan for the real rooms.",
+    "The single-storey garage on the right is not drawn.",
+    "The double-height entrance is drawn as a hall with a landing above it, because the model has no open voids."
+  ],
+  "accentColor": "#2a2c2d",
+  "screenColor": "#5a3a28",
+  "frontDoorWidth": 1.2,
+  "groundRaise": 0.7,
+  "frontOpenings": [
+    {
+      "storey": 0,
+      "left": 0.6,
+      "width": 2.4,
+      "sill": 0.3,
+      "head": 2.6,
+      "shutters": false
+    },
+    {
+      "storey": 0,
+      "left": 6.7,
+      "width": 0.8,
+      "sill": 0,
+      "head": 3.0,
+      "shutters": false
+    },
+    {
+      "storey": 0,
+      "left": 8.75,
+      "width": 0.5,
+      "sill": 0,
+      "head": 3.0,
+      "shutters": false
+    },
+    {
+      "storey": 0,
+      "left": 9.6,
+      "width": 4.8,
+      "sill": 0,
+      "head": 2.8,
+      "shutters": false
+    },
+    {
+      "storey": 1,
+      "left": 0.3,
+      "width": 2.1,
+      "sill": 0.5,
+      "head": 2.6,
+      "shutters": false
+    },
+    {
+      "storey": 1,
+      "left": 2.8,
+      "width": 2.9,
+      "sill": 0.5,
+      "head": 2.6,
+      "shutters": false
+    },
+    {
+      "storey": 1,
+      "left": 6.7,
+      "width": 2.2,
+      "sill": 0,
+      "head": 2.9,
+      "shutters": false
+    },
+    {
+      "storey": 1,
+      "left": 9.3,
+      "width": 4.4,
+      "sill": 0.3,
+      "head": 2.7,
+      "shutters": false
+    }
+  ],
+  "screens": [
+    {
+      "storey": 0,
+      "left": 3.2,
+      "width": 2.6,
+      "bottom": 0.2,
+      "height": 2.4,
+      "pattern": "fins"
+    },
+    {
+      "storey": 1,
+      "left": 0.3,
+      "width": 2.1,
+      "bottom": 0.1,
+      "height": 2.6,
+      "pattern": "fins"
+    },
+    {
+      "storey": 1,
+      "left": 2.8,
+      "width": 2.9,
+      "bottom": 0.1,
+      "height": 2.6,
+      "pattern": "fins"
+    },
+    {
+      "storey": 1,
+      "left": 9.0,
+      "width": 4.8,
+      "bottom": 0,
+      "height": 2.9,
+      "pattern": "fins"
+    }
+  ],
+  "columns": [],
+  "site": {
+    "ground": "paving",
+    "drivewayCentre": 8.1,
+    "drivewayWidth": 0,
+    "drivewaySurface": "paving",
+    "plants": [
+      {
+        "kind": "palm",
+        "left": 3.0,
+        "out": 1.6,
+        "height": 5.5
+      },
+      {
+        "kind": "palm",
+        "left": 13.4,
+        "out": 2.2,
+        "height": 5
+      },
+      {
+        "kind": "shrub",
+        "left": 1.0,
+        "out": 1.0,
+        "height": 0.8
+      },
+      {
+        "kind": "shrub",
+        "left": 5.2,
+        "out": 1.2,
+        "height": 0.9
+      },
+      {
+        "kind": "shrub",
+        "left": 11.0,
+        "out": 1.6,
+        "height": 1.0
+      },
+      {
+        "kind": "shrub",
+        "left": 14.2,
+        "out": 1.2,
+        "height": 0.9
+      },
+      {
+        "kind": "palm",
+        "left": -1.5,
+        "out": -1,
+        "height": 5
+      },
+      {
+        "kind": "tree",
+        "left": 17.5,
+        "out": -3,
+        "height": 6
+      },
+      {
+        "kind": "shrub",
+        "left": 19,
+        "out": 2,
+        "height": 1.8
+      }
+    ]
+  }
+}

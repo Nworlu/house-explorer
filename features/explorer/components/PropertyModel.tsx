@@ -4,15 +4,9 @@ import { useEffect, useMemo } from "react";
 import { SkeletonUtils } from "three-stdlib";
 import type { Group, Mesh } from "three";
 import type { Floor, Vector3Tuple } from "../types/property";
+import { useShellVisibility } from "../hooks/useShellVisibility";
 
 type PropertyModelProps = { url: string; cutaway: boolean; floors?: Floor[]; visibleFloorId?: string | null; onPointSelect?: (position: Vector3Tuple) => void };
-
-const isShell = (name: string) => name.startsWith("Exterior") || name.startsWith("Roof");
-
-/** The floor a mesh belongs to, by prefix match, or null when it is shell or shared structure. */
-function floorIdForMesh(name: string, floors: Floor[]) {
-  return floors.find((floor) => floor.meshNames.some((prefix) => name.startsWith(prefix)))?.id ?? null;
-}
 
 export function PropertyModel({ url, cutaway, floors = [], visibleFloorId = null, onPointSelect }: PropertyModelProps) {
   const { scene } = useGLTF(url);
@@ -25,17 +19,9 @@ export function PropertyModel({ url, cutaway, floors = [], visibleFloorId = null
       if (!(object as Mesh).isMesh) return;
       object.castShadow = true;
       object.receiveShadow = true;
-
-      // Isolating a floor also drops the façade and roof, otherwise the floor stays boxed in.
-      if (visibleFloorId) {
-        const owner = floorIdForMesh(object.name, floors);
-        object.visible = isShell(object.name) ? false : owner === null || owner === visibleFloorId;
-        return;
-      }
-
-      object.visible = isShell(object.name) ? !cutaway : true;
     });
-  }, [cutaway, floors, model, visibleFloorId]);
+  }, [model]);
+  useShellVisibility(model, cutaway, floors, visibleFloorId);
 
   return <primitive object={model} onClick={onPointSelect ? (event: ThreeEvent<MouseEvent>) => { event.stopPropagation(); onPointSelect([event.point.x, event.point.y, event.point.z]); } : undefined} />;
 }

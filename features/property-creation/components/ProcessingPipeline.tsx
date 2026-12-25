@@ -7,7 +7,7 @@ const stages: { id: GenerationStatus; label: string; detail: string }[] = [
   { id: "optimizing", label: "Optimizing", detail: "Preparing the browser model" },
 ];
 
-export function ProcessingPipeline({ status, onRetry, onClose }: { status: GenerationStatus; onRetry: () => void; onClose: () => void }) {
+export function ProcessingPipeline({ status, onRetry, onClose, failureDetail, note }: { status: GenerationStatus; onRetry: () => void; onClose: () => void; failureDetail?: string | null; note?: string }) {
   const provider = getReconstructionProvider();
   const isLive = provider.capturePolicy.consumesCaptures;
 
@@ -17,8 +17,8 @@ export function ProcessingPipeline({ status, onRetry, onClose }: { status: Gener
         <div className="processing-card processing-failed">
           <span>Processing interrupted</span>
           <h2>Your files are safe.</h2>
-          <p>The reconstruction did not finish. Your draft and captures are still stored on this device.</p>
-          {isLive && (
+          <p>{failureDetail ?? "The reconstruction did not finish. Your draft and captures are still stored on this device."}</p>
+          {!failureDetail && isLive && (
             <p className="processing-failed-hint">
               {provider.label} does not report a reason for a failed job. The most common causes: images too small or low-resolution, not enough overlap between shots, or too few distinct angles of each space.
             </p>
@@ -48,7 +48,7 @@ export function ProcessingPipeline({ status, onRetry, onClose }: { status: Gener
             </li>
           ))}
         </ol>
-        <small>{isLive ? `Running against ${provider.label}. Real reconstruction can take several minutes — this is not stuck.` : "This local preview simulates the job contract used by a reconstruction service."}</small>
+        <small>{note ?? (isLive ? `Running against ${provider.label}. Real reconstruction can take several minutes — this is not stuck.` : "This local preview simulates the job contract used by a reconstruction service.")}</small>
       </div>
     </div>
   );

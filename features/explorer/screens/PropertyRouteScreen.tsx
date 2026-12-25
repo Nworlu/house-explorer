@@ -11,5 +11,5 @@ export function PropertyRouteScreen({ propertyId }: { propertyId: string }) {
   useEffect(() => { getProperty(propertyId).then(setProperty).catch(() => setProperty(null)); }, [propertyId]);
   if (property === undefined) return <main className="route-loading"><span>Loading property</span></main>;
   if (!property) return <main className="not-found"><span>Property unavailable</span><h1>This local property was not found on this device.</h1><p>Generated previews live in this browser until Firebase persistence is connected.</p><Link className="button button-primary" href="/studio/new">Create a property</Link></main>;
-  return <HouseExplorerScreen property={property} />;
+  return <HouseExplorerScreen key={property.id} property={property} />;
 }

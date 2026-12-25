@@ -55,7 +55,7 @@ export function validateCaptures(files: CaptureFile[], requirements: Array<Captu
   });
   if (!files.some((item) => item.category === "floorplan")) issues.push({ id: "floorplan", category: "floorplan", severity: "warning", title: "No floor plan supplied", detail: "Optional, but a plan improves scale, wall alignment, and floor relationships." });
   const blockingIssues = issues.filter((issue) => issue.severity === "error").length;
-  if (!policy.consumesCaptures) issues.unshift({ id: "proxy-preview", severity: "ready", title: "This preview does not read your captures", detail: "The model is a stand-in asset, so nothing below can hold you up. These notes describe the set you would need once reconstruction is connected." });
+  if (!policy.consumesCaptures) issues.unshift({ id: "proxy-preview", severity: "ready", title: policy.standInNote?.title ?? "This preview does not read your captures", detail: policy.standInNote?.detail ?? "The model is a stand-in asset, so nothing below can hold you up. These notes describe the set you would need once reconstruction is connected." });
   else if (!issues.length) issues.push({ id: "ready", severity: "ready", title: "Capture set ready", detail: "Required spaces, file formats, and upload sizes passed preflight." });
   return { totalFiles: files.length, totalBytes: files.reduce((sum, item) => sum + item.file.size, 0), duplicateFiles, blockingIssues, issues };
 }
