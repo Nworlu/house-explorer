@@ -9,7 +9,12 @@ import { Environment, Lightformer } from "@react-three/drei";
  * are generated in-scene, so materials still get real specular response and
  * reflections with no network request.
  */
-export function SceneLighting() {
+/**
+ * `extent` is the longest side of what is lit, in metres. The rig was tuned at
+ * 18 m; larger houses scale the key light and its shadow frustum to match.
+ */
+export function SceneLighting({ extent = 18 }: { extent?: number }) {
+  const k = Math.max(1, (extent + 10) / 28);
   return (
     <>
       {/* Ambient stays low — the environment does the filling, so surfaces keep their shading. */}
@@ -18,17 +23,17 @@ export function SceneLighting() {
       {/* Key. The frustum is sized to the building; the default is far too small and clips shadows. */}
       <directionalLight
         castShadow
-        position={[9, 15, 10]}
+        position={[9 * k, 15 * k, 10 * k]}
         intensity={2.1}
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
         shadow-camera-near={1}
-        shadow-camera-far={52}
-        shadow-camera-left={-18}
-        shadow-camera-right={18}
-        shadow-camera-top={18}
-        shadow-camera-bottom={-18}
+        shadow-camera-far={52 * k}
+        shadow-camera-left={-18 * k}
+        shadow-camera-right={18 * k}
+        shadow-camera-top={18 * k}
+        shadow-camera-bottom={-18 * k}
       />
       {/* Cool fill from the opposite side keeps shadowed walls from going flat black. */}
       <directionalLight position={[-10, 7, -8]} intensity={0.55} color="#c2d2df" />

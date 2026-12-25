@@ -1,7 +1,8 @@
+import { kiriProvider } from "./kiriProvider";
 import { proxyProvider } from "./proxyProvider";
 import type { ReconstructionProvider } from "./types";
 
-const providers: Record<string, ReconstructionProvider> = { [proxyProvider.id]: proxyProvider };
+const providers: Record<string, ReconstructionProvider> = { [proxyProvider.id]: proxyProvider, [kiriProvider.id]: kiriProvider };
 
 /**
  * The reconstruction seam. Connecting a real service — a hosted capture API or an

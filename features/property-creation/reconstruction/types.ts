@@ -11,12 +11,14 @@ export type ReconstructionJob = { id: string; status: ReconstructionJobStatus; p
  * happened than actually did.
  *
  * - `proxy`         stand-in asset; nothing was reconstructed from the captures
+ * - `authored`      a GLB supplied by the agent; structure is filled in by hand
+ * - `photo`         a floor plan Claude inferred from one photograph; a schematic, not a survey
  * - `photogrammetry` mesh from overlapping photos (COLMAP/RealityCapture class)
- * - `lidar`          structured scan; the only source that yields rooms for free
+ * - `lidar`          structured scan; rooms and floors come from the scan, not from photos
  * - `splat`          gaussian splat; renders well but has no nameable meshes,
  *                    so floor isolation and cutaway do not apply
  */
-export type ReconstructionSource = "proxy" | "photogrammetry" | "lidar" | "splat";
+export type ReconstructionSource = "proxy" | "authored" | "photo" | "photogrammetry" | "lidar" | "splat";
 
 /**
  * What a provider actually established. Everything structural is allowed to come
@@ -43,6 +45,10 @@ export type CapturePolicy = {
   consumesCaptures: boolean;
   /** Categories that must reach their minimum before the provider can run. */
   requiredCategories: CaptureCategory[];
+  /** A floor on the total file count, independent of category mix — KIRI's API rejects a job under 20 photos regardless of what they show. */
+  minimumTotalCaptures?: number;
+  /** Replaces the proxy warning when captures are intentionally not the geometry. */
+  standInNote?: { title: string; detail: string };
 };
 
 export interface ReconstructionProvider {

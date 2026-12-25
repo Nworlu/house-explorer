@@ -130,3 +130,45 @@ button, a { -webkit-tap-highlight-color:transparent; }
 
 /* Hotspots placed from the exterior camera editor */
 .review-hotspot-list{margin:20px 0 0;padding-top:16px;border-top:1px solid #e2e6e4;list-style:none}.review-hotspot-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}.review-hotspot-list span{display:flex;align-items:baseline;gap:8px;font:600 11px/1 var(--font-sans),sans-serif}.review-hotspot-list small{color:#8b9491;font-size:9px;text-transform:uppercase}.review-hotspot-list button{border:0;background:transparent;font-size:14px;color:#8b4b47;cursor:pointer}
+
+/* Failure guidance when a live provider gives no reason of its own */
+.processing-failed-hint{margin:14px 0 0;padding:14px 16px;background:#f6ece9;border-left:2px solid var(--studio-coral,#ef5b54);color:#6f5d5b;font-size:11px;line-height:1.6}
+
+.model-sources{margin:0 0 22px;padding:22px;display:grid;gap:16px;background:white;border:1px solid #dce3e0;border-radius:16px}
+.model-sources>header span{color:#c9433e;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.model-sources>header h2{margin:8px 0;font:500 28px/1.05 var(--font-display),serif}
+.model-sources>header p,.model-sources>a{margin:0;color:#61706a;font-size:12px;line-height:1.5}
+.model-sources>a{width:max-content;border-bottom:1px solid;color:#123f3c;font-weight:700}
+.model-sources>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.model-source{padding:16px;display:grid;gap:10px;align-content:start;background:#f7f7f3;border:1px solid #e2e8e5;border-radius:12px}
+.model-source.is-set{background:#e6efeb}
+.model-source header{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.model-source header span{font-size:11px;font-weight:750}
+.model-source header button{border:0;background:transparent;color:#8d4b47;font-size:10px;font-weight:700;cursor:pointer}
+.model-source p{margin:0;color:#61706a;font-size:11px;line-height:1.45}
+.model-source strong{font-size:12px;word-break:break-word}
+.model-source-add{width:max-content;padding:8px 12px;border:1px solid #123f3c;border-radius:8px;font-size:10px;font-weight:750;cursor:pointer}
+.model-source-add input{display:none}
+.model-source-error{color:#9a3b36;font-size:11px;line-height:1.4}
+.view-toggle{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:#ffffffd4;border:1px solid #ffffff;border-radius:12px;backdrop-filter:blur(8px)}
+.view-toggle button{min-height:34px;border:0;border-radius:9px;background:transparent;color:#123f3c;font-size:11px;font-weight:750;cursor:pointer}
+.view-toggle button[aria-pressed="true"]{background:#123f3c;color:white}
+.walk-note{margin:0;padding:14px 16px;background:#ffffffd4;border-radius:12px;color:#123f3c;font-size:12px;line-height:1.45}
+/* The listing photographs sit in a free corner and fold to a single row: bottom-left on desktop, below the
+   property panel, whose size is fixed (the room list on the right grows with the house); bottom-right on
+   tablets, where the property panel takes the left; a centred pill on phones. */
+.photo-gallery{position:absolute;z-index:4;left:28px;bottom:62px;width:260px;padding:8px 10px 10px;display:grid;gap:7px;background:#fffffff0;border:1px solid #e4dfd6;border-radius:12px;box-shadow:0 10px 28px rgba(35,31,25,.12)}
+.photo-gallery.is-folded{width:auto;padding:6px 10px}
+.photo-gallery-toggle{display:flex;align-items:center;gap:7px;min-height:26px;padding:0;border:0;background:transparent;color:#61706a;font:800 8px/1 var(--font-sans),sans-serif;letter-spacing:.1em;text-transform:uppercase;text-align:left;cursor:pointer}
+.photo-gallery-toggle small{padding:3px 6px;border-radius:99px;background:#ece8e0;color:#3d4442;font-size:8px;letter-spacing:0}
+.photo-gallery-toggle i{margin-left:auto;padding-left:10px;font-style:normal;font-size:14px;font-weight:500;color:var(--ink)}
+.photo-gallery-frame{position:relative;width:100%;height:138px;border-radius:8px;overflow:hidden;background:#e7e2d8}
+.photo-gallery-frame img{object-fit:cover}
+.photo-gallery-strip{display:flex;gap:6px;overflow-x:auto}
+.photo-gallery-strip button{position:relative;flex:0 0 44px;height:32px;padding:0;border:1px solid transparent;border-radius:6px;overflow:hidden;cursor:pointer;background:#e7e2d8}
+.photo-gallery-strip button[aria-pressed="true"]{border-color:#123f3c}
+.photo-gallery-strip img{object-fit:cover}
+.photo-gallery-caption{color:#61706a;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:900px){.model-sources>div{grid-template-columns:1fr}.photo-gallery{left:auto;right:12px;bottom:56px;width:min(260px,calc(100% - 336px))}}
+@media(max-width:640px){.photo-gallery,.photo-gallery.is-folded{left:50%;right:auto;bottom:8px;width:auto;transform:translateX(-50%)}.photo-gallery:not(.is-folded){z-index:5;left:12px;width:calc(100% - 24px);transform:none;background:#fff}}
+

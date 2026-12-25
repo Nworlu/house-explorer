@@ -117,12 +117,12 @@ function StructureEditorBody({ property, onChange }: Props) {
 
         <div className="structure-panel">
           <div className="structure-stage">
-            <Canvas camera={{ position: framing.position, fov: 38, near: 0.1, far: 200 }} dpr={[1, 1.5]} shadows gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }} onCreated={({ gl }) => { gl.setClearColor("#d7d2c8"); gl.toneMapping = ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; }}>
+            <Canvas camera={{ position: framing.position, fov: 38, near: 0.1, far: 2000 }} dpr={[1, 1.5]} shadows gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }} onCreated={({ gl }) => { gl.setClearColor("#d7d2c8"); gl.toneMapping = ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; }}>
               <SceneLighting />
               <Suspense fallback={null}><PropertyModel url={property.modelUrl} cutaway={false} floors={floors} visibleFloorId={previewFloorId} /></Suspense>
               <ContactShadows position={[0, -0.02, 0]} opacity={0.38} scale={24} blur={2.5} far={12} />
               <FramingCapture controls={controls} onChange={setFraming} />
-              <OrbitControls ref={setControls} makeDefault target={framing.target} minDistance={1} maxDistance={28} enablePan={false} enableDamping dampingFactor={0.06} />
+              <OrbitControls ref={setControls} makeDefault target={framing.target} minDistance={0.35} maxDistance={400} enablePan={false} enableDamping dampingFactor={0.06} />
             </Canvas>
             <span className="structure-stage-label">{previewFloorId ? floors.find((floor) => floor.id === previewFloorId)?.name : "Whole model"}</span>
           </div>

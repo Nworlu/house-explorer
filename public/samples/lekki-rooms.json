@@ -1,0 +1,8 @@
+{
+  "rooms": [
+    { "name": "Living room", "story": 0, "width": 6.2, "depth": 5.0, "x": -3.4, "z": 0.4 },
+    { "name": "Kitchen", "story": 0, "width": 4.2, "depth": 3.6, "x": 2.6, "z": -0.4 },
+    { "name": "Primary suite", "story": 1, "width": 5.2, "depth": 4.4, "x": -2.8, "z": 0.2 },
+    { "name": "Bedroom two", "story": 1, "width": 3.6, "depth": 3.4, "x": 2.4, "z": -0.6 }
+  ]
+}

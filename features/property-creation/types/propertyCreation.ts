@@ -13,6 +13,9 @@ export type CaptureFile = {
   category: CaptureCategory;
   file: File;
   previewUrl?: string;
+  /** Pixel dimensions, measured async right after upload. Undefined while unmeasured or for non-raster files (PDFs); never re-derived from previewUrl, so a corrupt image can't fake a pass. */
+  width?: number;
+  height?: number;
 };
 
 export type PropertyDraft = {
