@@ -233,9 +233,15 @@ export function usePropertyCreation() {
 
       for (const nextStatus of ["uploading", "validating"] as const) { setStatus(nextStatus); await new Promise((resolve) => window.setTimeout(resolve, 350)); }
       const generated = await generatePropertyPreview(draft, files, (job) => { if (job.status !== "succeeded" && job.status !== "failed") setStatus(job.status); });
-      const gallery = await saveGallery(generated.property.id, files);
-      const property = gallery.length ? { ...generated.property, gallery, thumbnailUrl: gallery[0]?.url ?? generated.property.thumbnailUrl } : generated.property;
-      finish(property, generated.reconstruction);
+      // This path builds its preview in the browser, so it must not depend on the server
+      // being able to store files (it cannot on a read-only host such as Vercel): if the
+      // photos cannot be stored, the preview goes ahead without a gallery.
+      const gallery = await saveGallery(generated.property.id, files).catch(() => null);
+      const property = gallery?.length ? { ...generated.property, gallery, thumbnailUrl: gallery[0]?.url ?? generated.property.thumbnailUrl } : generated.property;
+      const reconstruction = gallery === null && files.length
+        ? { ...generated.reconstruction, needsReview: [...generated.reconstruction.needsReview, "The photos could not be stored on this server, so the listing has no gallery yet."] }
+        : generated.reconstruction;
+      finish(property, reconstruction);
     } catch (error) {
       setFailureDetail(error instanceof Error ? error.message : "The model could not be prepared.");
       setStatus("failed");
